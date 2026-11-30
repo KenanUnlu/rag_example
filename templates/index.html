@@ -72,6 +72,10 @@
 
             <!-- Model Badge -->
             <div class="hidden sm:flex items-center space-x-3 text-xs">
+                <div class="px-3 py-1.5 rounded-lg glass-card text-slate-300 flex items-center gap-2" title="{{ prompt_desc }}">
+                    <i class="fa-solid fa-code-commit text-purple-400"></i>
+                    <span>Prompt: <code class="text-purple-300 font-mono font-bold">{{ prompt_version }}</code></span>
+                </div>
                 <div class="px-3 py-1.5 rounded-lg glass-card text-slate-300 flex items-center gap-2">
                     <i class="fa-solid fa-brain text-amber-400"></i>
                     <span>Model: <code class="text-orange-400 font-mono">{{ model_name }}</code></span>

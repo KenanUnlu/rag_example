@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
 from langchain_community.vectorstores import Chroma
 from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
+from prompt_loader import load_prompt
 
 # .env dosyasını oku
 load_dotenv()
@@ -51,21 +51,11 @@ def ask_question(question: str):
         print(f"[{i}] {content[:180]}...")
     print("-" * 65)
 
-    # 2. LLM Promptunu Oluştur (AUGMENTATION)
-    prompt_template = ChatPromptTemplate.from_template("""
-Sen AeroBrew Pro X9 akıllı kahve makinesi için resmi bir teknik destek uzmanısın.
-Aşağıda verilen BİLGİ KAYNAĞI metinlerini dikkatle oku ve kullanıcının sorusunu YALNIZCA bu belgedeki bilgilere dayanarak yanıtla.
-
-Belgede yer almayan hiçbir bilgiyi tahmin etme veya uydurma. Eğer bilgi metinde yoksa "Bu konu hakkında kullanım kılavuzunda bilgi yer almamaktadır." de.
-
-BİLGİ KAYNAĞI:
-{context}
-
-KULLANICI SORUSU:
-{question}
-
-DETAYLI VE YARDIMSEVER YANIT:
-""")
+    # 2. LLM Promptunu YAML Dosyasından Yükle (Prompt Versiyonlama)
+    prompt_ver = os.getenv("PROMPT_VERSION", "v2")
+    prompt_data = load_prompt(prompt_ver)
+    prompt_template = prompt_data["template"]
+    print(f"📝 [PROMPT] Versiyon: {prompt_data['version']} ({prompt_ver}.yaml)")
 
     formatted_prompt = prompt_template.format_messages(
         context=context_text,

@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
 from langchain_community.vectorstores import Chroma
 from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
+from prompt_loader import load_prompt
 
 load_dotenv()
 
@@ -27,8 +27,16 @@ if CHROMA_DIR.exists():
 @app.route("/")
 def index():
     model_name = os.getenv("OPENROUTER_MODEL", "google/gemini-2.0-flash-exp:free")
+    prompt_ver = os.getenv("PROMPT_VERSION", "v2")
+    prompt_data = load_prompt(prompt_ver)
     has_db = vector_store is not None
-    return render_template("index.html", model_name=model_name, has_db=has_db)
+    return render_template(
+        "index.html",
+        model_name=model_name,
+        prompt_version=prompt_data["version"],
+        prompt_desc=prompt_data["description"],
+        has_db=has_db
+    )
 
 @app.route("/api/ask", methods=["POST"])
 def ask():
@@ -74,21 +82,10 @@ def ask():
             })
             context_text += f"\n--- Kaynak Parça {i} ---\n{content}\n"
 
-        # 2. PROMPT AUGMENTATION
-        prompt_template = ChatPromptTemplate.from_template("""
-Sen AeroBrew Pro X9 akıllı kahve makinesi için resmi bir teknik destek uzmanısın.
-Aşağıda verilen BİLGİ KAYNAĞI metinlerini dikkatle oku ve kullanıcının sorusunu YALNIZCA bu belgedeki bilgilere dayanarak yanıtla.
-
-Belgede yer almayan hiçbir bilgiyi tahmin etme veya uydurma. Eğer bilgi metinde yoksa "Bu konu hakkında kullanım kılavuzunda bilgi yer almamaktadır." de.
-
-BİLGİ KAYNAĞI:
-{context}
-
-KULLANICI SORUSU:
-{question}
-
-DETAYLI VE YARDIMSEVER YANIT:
-""")
+        # 2. PROMPT AUGMENTATION (YAML'dan Yüklenen Versiyon)
+        prompt_ver = os.getenv("PROMPT_VERSION", "v2")
+        prompt_data = load_prompt(prompt_ver)
+        prompt_template = prompt_data["template"]
 
         formatted_prompt = prompt_template.format_messages(
             context=context_text,

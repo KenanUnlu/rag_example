@@ -1,0 +1,11 @@
+# Environment variables
+.env
+
+# Vector database storage
+chroma_db/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/

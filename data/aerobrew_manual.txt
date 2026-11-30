@@ -1,0 +1,97 @@
+AEROBREW PRO X9 - AKILLI ESPRESSO VE KAHVE MAKİNESİ
+KULLANIM, SERVİS VE HATA KODLARI KILAVUZU
+Model No: AB-X9-2026-TR
+Revizyon: 2.1
+
+============================================================
+1. GENEL BAKIŞ VE TEKNİK ÖZELLİKLER
+============================================================
+AeroBrew Pro X9, ev ve küçük ofis kullanımı için tasarlanmış çift termobloklu, IoT destekli bir espresso makinesidir.
+
+- Pompa Basıncı: 20 Bar İtalyan ULKA Titreşimli Pompa
+- Termoblok Sistemi: Çift Termoblok (Kahve demleme ve süt buharı için bağımsız anlık ısıtıcılar)
+- Su Haznesi Kapasitesi: 2.2 Litre (BPA içermez, entegre kireç filtre yuvası mevcuttur)
+- Çekirdek Haznesi: 350 gram hava geçirmez UV korumalı hazne
+- Değirmen: 40mm konik paslanmaz çelik dişli, 30 kademeli mikro ayar
+- Bağlantı Özellikleri: 2.4 GHz Wi-Fi (802.11 b/g/n) ve Bluetooth 5.2 LE
+- Güç Tüketimi: 1650W (Demleme anında maksimum), 0.5W (Bekleme modu)
+
+============================================================
+2. İLK KURULUM VE WI-FI EŞLEŞTİRME
+============================================================
+2.1 Cihazın İlk Kez Açılması
+1. Su haznesini işaretli MAX çizgisine kadar taze içme suyu ile doldurun. Kesinlikle maden suyu veya saf su kullanmayınız.
+2. Cihazın elektrik fişini topraklı bir prize takın.
+3. Açma/Kapama düğmesine 3 saniye basılı tutun. Ekranda "PRIMA SYSTEM INITIALIZING" yazısı görünecektir.
+4. Cihaz ilk açılışta su kanallarını doldurmak için 45 saniyelik bir otomatik durulama (flush) işlemi başlatır. Damlama tepsisine en az 250 ml su akacaktır.
+
+2.2 Wi-Fi Bağlantısı ve BrewLink Mobil Uygulaması
+1. Akıllı telefonunuza iOS App Store veya Google Play Store üzerinden "AeroBrew Link" uygulamasını indirin.
+2. Makine üzerindeki "Menü" tuşuna 5 saniye basılı tutarak "Wi-Fi Setup" moduna geçin. Ekranda mavi Wi-Fi ikonu yanıp sönmeye başlayacaktır.
+3. Uygulama içerisinden "Cihaz Ekle" seçeneğine tıklayın ve ekrandaki talimatları izleyin.
+ÖNEMLİ: Cihaz yalnızca 2.4 GHz Wi-Fi frekansını destekler. 5.0 GHz ağlara bağlanamaz. Modeminiz çift bantlı ise 2.4 GHz SSID'sini seçtiğinizden emin olun.
+
+============================================================
+3. GÜNLÜK KULLANIM VE ÖZEL DEMLEME FONKSİYONLARI
+============================================================
+3.1 Ön Demleme (Pre-Infusion) Ayarı
+AeroBrew Pro X9, kahve yatağını tam basınca geçmeden önce düşük basınçta ıslatabilir.
+- Varsayılan Süre: 2 saniye
+- Ayar Aralığı: 1 ile 8 saniye arası
+- Nasıl Değiştirilir: Ekran menüsünden "Extraction Settings > Pre-Infusion" yolunu izleyin. Koyu kavrum kahvelerde 2 saniye, açık ve asiditesi yüksek kahvelerde 5 saniye önerilir.
+
+3.2 Süt Köpürtme ve Buhar Çubuğu
+Buhar çubuğu profesyonel mikrokopük oluşturmak için tasarlanmıştır.
+- Buhar sıcaklığı 130°C'ye ulaştığında buhar hazır ışığı sürekli yanar.
+- Köpürtme işlemi bittikten sonra buhar çubuğunu hemen nemli bir mikrofiber bezle silin ve çubuğu dışarıya doğru 2 saniye boyunca püre (purge) modunda çalıştırarak süt kalıntılarını temizleyin.
+
+============================================================
+4. HATA KODLARI VE SORUN GİDERME
+============================================================
+Aşağıdaki tabloda cihazın LCD ekranında belirebilecek hata kodları ve yapılması gereken müdahaleler sıralanmıştır:
+
+* HATA KODU E-01: "Water Flow Sensor Fault" (Su Akış Hatası)
+- Nedeni: Pompa çalışıyor ancak akış sensöründen su geçişi sinyali alınamıyor. Su haznesi boş olabilir ya da su filtresi hava yapmıştır.
+- Çözüm: Su haznesinin yerine tam oturduğunu ve su seviyesini kontrol edin. Filtreyi çıkarıp su altında sallayarak hava kabarcıklarını tahliye edin ve tekrar takın.
+
+* HATA KODU E-04: "Thermoblock Overheat Protection" (Termoblok Aşırı Isınma)
+- Nedeni: Üst üste çok sayıda buhar alma işlemi yapıldığında veya kuru çalıştırmada termoblok sıcaklığı 165°C sınırını aştığında devreye girer.
+- Çözüm: Cihazı hemen kapatın ve fişini prizden çekin. En az 20 dakika cihazın soğumasını bekleyin. Su haznesinde soğuk su bulunduğundan emin olun. Cihazı açtıktan sonra sıcak su fonksiyonunu 10 saniye çalıştırarak sistemden su geçmesini sağlayın. Sorun devam ederse teknik servisi arayın.
+
+* HATA KODU E-08: "Network Handshake Timeout" (Ağ Bağlantı Hatası)
+- Nedeni: Wi-Fi şifresi hatalı girildi, sinyal zayıf veya modem WPA3 güvenlik protokolüne zorlanıyor.
+- Çözüm: AeroBrew Pro X9 sadece WPA2-PSK (AES) şifrelemeyi destekler. Modem ayarlarından güvenlik tipini WPA2/WPA3 karma moduna getirin veya şifreyi kontrol ederek eşleştirmeyi tekrarlayın.
+
+* HATA KODU E-12: "Brew Group Mechanical Jam" (Demleme Ünitesi Sıkışması)
+- Nedeni: İnce öğütülmüş kahvenin dişliler arasına kaçması veya demleme pistonunun kireçlenme sebebiyle yuvasında kilitlenmesi.
+- Çözüm: 
+  1. Cihazı kapatın. Yan servis kapağını açın.
+  2. Kırmızı emniyet mandalını saat yönünün tersine 90 derece çevirin.
+  3. Demleme ünitesini dışarı çekin. Ilık musluk suyu altında yıkayın (asla kimyasal deterjan veya sabun kullanmayın).
+  4. Piston raylarını ürünle birlikte gelen gıda uyumlu silikon gres ile hafifçe yağlayın.
+  5. Üniteyi "klik" sesi gelene kadar yerine itin ve mandalı kilitleyin.
+
+* HATA KODU E-21: "Grinder Jam / Overload" (Değirmen Sıkışması)
+- Nedeni: Kahve çekirdekleri arasına taş veya yabancı sert cisim karışması sonucu motor koruma sigortasının atması.
+- Çözüm: Çekirdek haznesini boşaltın. Üst konik dişliyi çevirerek çıkarın. Değirmen odasını elektrikli süpürge ile temizleyin ve yabancı cismi cımbızla alın.
+
+============================================================
+5. PERİYODİK BAKIM VE KİREÇ TEMİZLEME (DESCALING)
+============================================================
+Cihazın ömrünü uzatmak için periyodik bakım zorunludur:
+- Günlük Temizlik: Damlama tepsisi ve telve çekmecesini her gün boşaltıp durulayın.
+- Haftalık Temizlik: Demleme ünitesini çıkarıp sadece ılık su ile durulayın (kesinlikle bulaşık makinesinde yıkamayınız).
+- Kireç Temizleme Döngüsü (Descaling): Cihaz her 200 fincan kahveden sonra veya su sertliğine bağlı olarak ekranda "DESCALE REQUIRED" uyarısı verir.
+  * UYARI: Kireç temizleme işleminde yalnızca AeroBrew Orijinal Organik Sitrik Asit Bazlı Çözelti (Parça No: AB-CL-100) kullanılmalıdır.
+  * KESİNLİKLE YASAK: Sirke, tuz ruhu veya genel ev tipi kireç sökücüler asla kullanılmamalıdır. Sirke kullanımı iç bakır ve pirinç borularda korozyona yol açar ve cihazı kalıcı olarak garanti kapsamı dışına çıkarır.
+
+============================================================
+6. GARANTİ VE TEKNİK SERVİS ŞARTLARI
+============================================================
+- Garanti Süresi: Fatura tarihinden itibaren 24 aydır.
+- Garanti Kapsamı Dışında Kalan Haller:
+  1. Cihaz içerisinde kireç temizleme amacıyla beyaz sirke, elma sirkesi veya agresif kimyasallar kullanılması.
+  2. Yetkili servis haricinde cihazın arka gövdesinin açılması veya iç elektronik kartlara müdahale edilmesi.
+  3. Şebeke voltaj dalgalanmalarından (220V - 240V aralığı dışı) kaynaklanan termoblok ve kart arızaları.
+  4. Demleme grubunun bulaşık makinesinde yıkanması sonucu plastik aksamın deforme olması.
+- Yetkili Servis İletişim: destek@aerobrew.com.tr / Müşteri Destek Hattı: 0850 444 0 X99

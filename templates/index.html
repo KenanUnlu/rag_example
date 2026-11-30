@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroBrew Pro X9 - AI Destek Asistanı</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked.js for markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-orange-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/20">
+                    <i class="fa-solid fa-mug-hot text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                        AeroBrew Pro X9
+                    </h1>
+                    <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        RAG Destekli Akıllı Asistan
+                    </p>
+                </div>
+            </div>
+
+            <!-- Model Badge -->
+            <div class="hidden sm:flex items-center space-x-3 text-xs">
+                <div class="px-3 py-1.5 rounded-lg glass-card text-slate-300 flex items-center gap-2">
+                    <i class="fa-solid fa-brain text-amber-400"></i>
+                    <span>Model: <code class="text-orange-400 font-mono">{{ model_name }}</code></span>
+                </div>
+                <div class="px-3 py-1.5 rounded-lg glass-card text-slate-300 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-emerald-400"></i>
+                    <span>ChromaDB: <span class="text-emerald-400 font-medium">Aktif</span></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        <!-- Left Sidebar: Info & Quick Questions -->
+        <aside class="lg:col-span-1 space-y-5">
+            <!-- Info Card -->
+            <div class="glass-card rounded-2xl p-4">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-orange-400"></i> RAG Nasıl Çalışıyor?
+                </h2>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Sorunuz önce yerel <strong>FastEmbed</strong> modeliyle vektöre çevrilir, <strong>ChromaDB</strong>'den ilgili 3 kılavuz parçası getirilir ve <strong>OpenRouter LLM</strong> yalnızca bu parçalara göre yanıt üretir.
+                </p>
+            </div>
+
+            <!-- Quick Questions -->
+            <div class="glass-card rounded-2xl p-4">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt text-amber-400"></i> Hızlı Sorular
+                </h2>
+                <div class="space-y-2">
+                    <button onclick="setQuestion('E-04 hatası aldım ne yapmalıyım?')" 
+                            class="w-full text-left text-xs p-2.5 rounded-xl bg-slate-800/60 hover:bg-orange-500/10 hover:border-orange-500/30 border border-slate-700/50 transition duration-200 text-slate-300 hover:text-orange-300">
+                        ⚡ E-04 aşırı ısınma çözümü?
+                    </button>
+                    <button onclick="setQuestion('Kireç temizliğinde beyaz sirke kullanabilir miyim?')" 
+                            class="w-full text-left text-xs p-2.5 rounded-xl bg-slate-800/60 hover:bg-orange-500/10 hover:border-orange-500/30 border border-slate-700/50 transition duration-200 text-slate-300 hover:text-orange-300">
+                        ⚡ Sirke garantiyi bozar mı?
+                    </button>
+                    <button onclick="setQuestion('E-12 demleme ünitesi mekanik sıkışması nasıl çözülür?')" 
+                            class="w-full text-left text-xs p-2.5 rounded-xl bg-slate-800/60 hover:bg-orange-500/10 hover:border-orange-500/30 border border-slate-700/50 transition duration-200 text-slate-300 hover:text-orange-300">
+                        ⚡ E-12 demleme ünitesi temizliği?
+                    </button>
+                    <button onclick="setQuestion('Wi-Fi eşleştirmesinde neden 5 GHz ağa bağlanamıyorum?')" 
+                            class="w-full text-left text-xs p-2.5 rounded-xl bg-slate-800/60 hover:bg-orange-500/10 hover:border-orange-500/30 border border-slate-700/50 transition duration-200 text-slate-300 hover:text-orange-300">
+                        ⚡ Wi-Fi 5 GHz bağlantı kuralı?
+                    </button>
+                    <button onclick="setQuestion('Cihazın pompa basıncı ve su haznesi kaç litredir?')" 
+                            class="w-full text-left text-xs p-2.5 rounded-xl bg-slate-800/60 hover:bg-orange-500/10 hover:border-orange-500/30 border border-slate-700/50 transition duration-200 text-slate-300 hover:text-orange-300">
+                        ⚡ Teknik özellikler & Bar basıncı?
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right / Main Area: Chat Window -->
+        <section class="lg:col-span-3 flex flex-col glass-card rounded-2xl h-[calc(100vh-8.5rem)] overflow-hidden shadow-2xl">
+            
+            <!-- Chat Feed -->
+            <div id="chatFeed" class="flex-1 p-5 overflow-y-auto space-y-5">
+                <!-- Welcome Bot Message -->
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center shrink-0 border border-orange-500/30">
+                        <i class="fa-solid fa-robot text-sm"></i>
+                    </div>
+                    <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tl-sm p-4 max-w-2xl text-sm leading-relaxed text-slate-200 shadow-md">
+                        <p class="font-medium text-orange-400 mb-1">Merhaba! Ben AeroBrew Destek Asistanı ☕</p>
+                        AeroBrew Pro X9 akıllı kahve makinesinin resmi kullanım kılavuzunu ve tüm hata kodlarını öğrendim. Cihaz kurulumu, arıza kodları veya bakım kuralları hakkında dilediğinizi sorabilirsiniz.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Box Form -->
+            <div class="p-4 bg-slate-900/90 border-t border-slate-800/80">
+                <form id="chatForm" onsubmit="handleSend(event)" class="relative flex items-center">
+                    <input 
+                        type="text" 
+                        id="questionInput"
+                        placeholder="Sorunuzu buraya yazın... (Örn: E-04 hatası aldım ne yapmalıyım?)"
+                        autocomplete="off"
+                        class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl pl-4 pr-14 py-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-orange-500/60 focus:ring-2 focus:ring-orange-500/20 transition duration-200 shadow-inner"
+                    />
+                    <button 
+                        type="submit" 
+                        id="sendBtn"
+                        class="absolute right-2 px-3.5 py-2 rounded-lg bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white shadow-md shadow-orange-500/20 transition duration-150 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const chatFeed = document.getElementById('chatFeed');
+        const questionInput = document.getElementById('questionInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function setQuestion(text) {
+            questionInput.value = text;
+            questionInput.focus();
+        }
+
+        function scrollToBottom() {
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+        }
+
+        async function handleSend(e) {
+            e.preventDefault();
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            // 1. Kullanıcı mesajını ekle
+            appendUserMessage(question);
+            questionInput.value = '';
+            questionInput.disabled = true;
+            sendBtn.disabled = true;
+
+            // 2. Yükleniyor baloncuğu
+            const loadingId = appendLoadingMessage();
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question })
+                });
+
+                const data = await response.json();
+                removeLoadingMessage(loadingId);
+
+                if (response.ok) {
+                    appendBotMessage(data.answer, data.sources);
+                } else {
+                    appendErrorMessage(data.error || 'Beklenmeyen bir hata oluştu.');
+                }
+            } catch (err) {
+                removeLoadingMessage(loadingId);
+                appendErrorMessage('Sunucuya bağlanılamadı. Lütfen sunucunun açık olduğundan emin olun.');
+            } finally {
+                questionInput.disabled = false;
+                sendBtn.disabled = false;
+                questionInput.focus();
+                scrollToBottom();
+            }
+        }
+
+        function appendUserMessage(text) {
+            const html = `
+                <div class="flex items-start justify-end gap-3">
+                    <div class="bg-gradient-to-r from-orange-600 to-amber-600 text-white rounded-2xl rounded-tr-sm p-3.5 max-w-xl text-sm shadow-md">
+                        ${escapeHtml(text)}
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-orange-500 text-white flex items-center justify-center shrink-0 text-xs font-semibold shadow">
+                        SEN
+                    </div>
+                </div>
+            `;
+            chatFeed.insertAdjacentHTML('beforeend', html);
+        }
+
+        function appendLoadingMessage() {
+            const id = 'loading-' + Date.now();
+            const html = `
+                <div id="${id}" class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center shrink-0 border border-orange-500/30">
+                        <i class="fa-solid fa-robot text-sm"></i>
+                    </div>
+                    <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tl-sm p-4 text-sm text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-spinner fa-spin text-orange-400"></i>
+                        <span>Kılavuz taranıyor & yanıt üretiliyor...</span>
+                    </div>
+                </div>
+            `;
+            chatFeed.insertAdjacentHTML('beforeend', html);
+            return id;
+        }
+
+        function removeLoadingMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function appendBotMessage(answer, sources) {
+            const parsedAnswer = marked.parse(answer);
+            const sourceCount = sources ? sources.length : 0;
+            const uniqueId = 'sources-' + Date.now();
+
+            let sourcesHtml = '';
+            if (sourceCount > 0) {
+                const chunksList = sources.map(s => `
+                    <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-700/40 text-xs text-slate-300 font-mono">
+                        <div class="text-orange-400 font-bold mb-1">Kaynak Parça [${s.id}]</div>
+                        <div class="whitespace-pre-wrap">${escapeHtml(s.content)}</div>
+                    </div>
+                `).join('');
+
+                sourcesHtml = `
+                    <div class="mt-3 pt-3 border-t border-slate-700/50">
+                        <button onclick="toggleSources('${uniqueId}')" class="text-xs text-orange-400 hover:text-orange-300 flex items-center gap-1.5 font-medium transition">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>Kullanılan Kaynak Parçaları Göster (${sourceCount} Chunk)</span>
+                            <i id="icon-${uniqueId}" class="fa-solid fa-chevron-down text-[10px] ml-1 transition-transform"></i>
+                        </button>
+                        <div id="${uniqueId}" class="hidden mt-2 space-y-2">
+                            ${chunksList}
+                        </div>
+                    </div>
+                `;
+            }
+
+            const html = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center shrink-0 border border-orange-500/30">
+                        <i class="fa-solid fa-robot text-sm"></i>
+                    </div>
+                    <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tl-sm p-4 max-w-2xl text-sm leading-relaxed text-slate-200 shadow-md">
+                        <div class="prose prose-invert prose-sm max-w-none">
+                            ${parsedAnswer}
+                        </div>
+                        ${sourcesHtml}
+                    </div>
+                </div>
+            `;
+            chatFeed.insertAdjacentHTML('beforeend', html);
+            scrollToBottom();
+        }
+
+        function appendErrorMessage(errText) {
+            const html = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/30">
+                        <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                    </div>
+                    <div class="bg-rose-950/40 border border-rose-800/50 rounded-2xl rounded-tl-sm p-4 max-w-2xl text-sm text-rose-200">
+                        <strong>Hata:</strong> ${escapeHtml(errText)}
+                    </div>
+                </div>
+            `;
+            chatFeed.insertAdjacentHTML('beforeend', html);
+            scrollToBottom();
+        }
+
+        function toggleSources(id) {
+            const el = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                el.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        function escapeHtml(string) {
+            return String(string).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

@@ -63,8 +63,15 @@ python ingest.py
 ```
 Bu adım kılavuzu okur, küçük parçalara böler, açık kaynak model ile vektörleştirir ve `chroma_db/` klasörüne kaydeder.
 
-### 4. Soru Sorun (Query / Generation)
-Etkileşimli konsolu başlatmak için:
+### 4. Soru Sorun
+
+#### Seçenek A: Modern Web Arayüzü (Flask)
+```bash
+python app.py
+```
+Tarayıcınızda [http://127.0.0.1:5000](http://127.0.0.1:5000) adresine giderek şık web arayüzünden sorularınızı sorabilirsiniz.
+
+#### Seçenek B: Konsol / Terminal
 ```bash
 python query.py
 ```

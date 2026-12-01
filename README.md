@@ -90,6 +90,12 @@ Veya doğrudan tek bir soru sormak için:
 python query.py "E-04 hatası aldım ne yapmam gerekiyor?"
 ```
 
+#### Seçenek C: Docker ile Çalıştırma
+```bash
+docker compose up --build
+```
+Yereldeki `chroma_db/` klasörü imajın içine dahil edilir (yoksa ilk açılışta `ingest.py` otomatik çalışır) ve ardından uygulama [http://127.0.0.1:5000](http://127.0.0.1:5000) adresinde ayağa kalkar.
+
 ---
 
 ## 🧪 Deneyebileceğiniz Örnek Sorular

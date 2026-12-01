@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    container_name: aerobrew-rag
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    volumes:
+      - fastembed_cache:/root/.cache
+    restart: unless-stopped
+
+volumes:
+  fastembed_cache:

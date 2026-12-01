@@ -1,0 +1,12 @@
+.git
+.gitignore
+.gitattributes
+.env
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.venv
+venv
+env
+*.md

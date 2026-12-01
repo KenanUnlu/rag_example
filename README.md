@@ -26,7 +26,7 @@ Bu proje, açık kaynak embedding modelleri ve OpenRouter LLM API'si kullanarak 
           │
           ├─────── Soru: "E-04 hatası aldım, ne yapmalıyım?"
           │
-          ▼  (Kosinüs Benzerliği Araması - Retrieval)
+          ▼  (Benzerlik Araması - Retrieval)
 [İlgili En Yakın 3 Parça]
           │
           ▼  (Prompt Şablonu: Soru + İlgili Parçalar)
@@ -36,7 +36,9 @@ Bu proje, açık kaynak embedding modelleri ve OpenRouter LLM API'si kullanarak 
    [Nihai Cevap]
 ```
 
+* **Web / API Katmanı:** FastAPI, Uvicorn, Jinja2
 * **Orkestrasyon:** LangChain
+* **Prompt Versiyonlama:** YAML tabanlı şablonlar (`prompts/qa_v1.yaml`, `prompts/qa_v2.yaml` ve `prompt_loader.py`)
 * **Vektör Veritabanı:** ChromaDB (Yerel, ek sunucu gerektirmez)
 * **Embedding (Açık Kaynak):** FastEmbed (`BAAI/bge-small-en-v1.5` - ONNX tabanlı, PyTorch gerektirmeyen hafif ve hızlı model)
 * **LLM:** OpenRouter API (`google/gemini-2.0-flash-exp:free`, `meta-llama/llama-3.3-70b-instruct:free` vb.)
@@ -50,11 +52,15 @@ Bu proje, açık kaynak embedding modelleri ve OpenRouter LLM API'si kullanarak 
 pip install -r requirements.txt
 ```
 
-### 2. API Anahtarınızı Tanımlayın
-`.env` dosyasını açıp [OpenRouter](https://openrouter.ai/keys) API anahtarınızı girin:
+### 2. API Anahtarınızı ve Ayarlarınızı Tanımlayın
+`.env.example` dosyasını `.env` olarak kopyalayıp [OpenRouter](https://openrouter.ai/keys) API anahtarınızı ve kullanmak istediğiniz model/prompt ayarlarını girin:
+```bash
+cp .env.example .env
+```
 ```env
 OPENROUTER_API_KEY=sk-or-v1-xxxxxx
 OPENROUTER_MODEL=google/gemini-2.0-flash-exp:free
+PROMPT_VERSION=v2
 ```
 
 ### 3. Verileri Vektör Veritabanına Yükleyin (Ingestion)
@@ -65,11 +71,15 @@ Bu adım kılavuzu okur, küçük parçalara böler, açık kaynak model ile vek
 
 ### 4. Soru Sorun
 
-#### Seçenek A: Modern Web Arayüzü (Flask)
+#### Seçenek A: Modern Web Arayüzü (FastAPI)
 ```bash
 python app.py
 ```
-Tarayıcınızda [http://127.0.0.1:5000](http://127.0.0.1:5000) adresine giderek şık web arayüzünden sorularınızı sorabilirsiniz.
+Veya doğrudan Uvicorn ile başlatmak için:
+```bash
+uvicorn app:app --reload --port 5000
+```
+Tarayıcınızda [http://127.0.0.1:5000](http://127.0.0.1:5000) adresine giderek şık web arayüzünden sorularınızı sorabilir, [http://127.0.0.1:5000/docs](http://127.0.0.1:5000/docs) üzerinden Swagger API dokümantasyonunu inceleyebilirsiniz.
 
 #### Seçenek B: Konsol / Terminal
 ```bash

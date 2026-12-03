@@ -1,89 +1,69 @@
+import asyncio
 import os
 import sys
 from pathlib import Path
-from dotenv import load_dotenv
-from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
-from langchain_community.vectorstores import Chroma
-from langchain_openai import ChatOpenAI
-from prompt_loader import load_prompt
 
-# .env dosyasını oku
+from dotenv import load_dotenv
+
+from agent import MCPAgentClient
+
 load_dotenv()
 
 BASE_DIR = Path(__file__).parent
 CHROMA_DIR = BASE_DIR / "chroma_db"
 
-def get_vector_store():
+
+def _print_result(question: str, result) -> None:
+    print("\n" + "=" * 65)
+    print(f"🔍 SORU: {question}")
+    print("=" * 65)
+    print(f"🤖 [MODEL] {result.model} | 📝 [PROMPT] {result.prompt_version}")
+
+    if result.tool_calls:
+        print("\n🔌 [MCP TOOL ÇAĞRILARI]:")
+        for idx, tc in enumerate(result.tool_calls, start=1):
+            print(f"  [{idx}] {tc['name']}({tc['args']}) -> {tc['result_count']} parça")
+    else:
+        print("\n💬 [DOĞRUDAN YANIT] MCP aracı çağrılmadı (genel mesaj).")
+
+    if result.sources:
+        print("\n📚 [MCP / CHROMADB] Getirilen İlgili Metin Parçaları:")
+        print("-" * 65)
+        for src in result.sources:
+            print(f"[{src['id']}] {src['content'][:180]}...")
+        print("-" * 65)
+
+    print("\n💡 CEVAP:")
+    print(result.answer)
+    print("=" * 65)
+
+
+def _check_prerequisites() -> bool:
     if not CHROMA_DIR.exists():
         print("❌ HATA: 'chroma_db' dizini bulunamadı! Lütfen önce 'python ingest.py' çalıştırın.")
-        sys.exit(1)
-        
-    embeddings = FastEmbedEmbeddings(model_name="BAAI/bge-small-en-v1.5")
-    return Chroma(
-        persist_directory=str(CHROMA_DIR),
-        embedding_function=embeddings
-    )
+        return False
 
-def ask_question(question: str):
     api_key = os.getenv("OPENROUTER_API_KEY")
     if not api_key or api_key == "your_openrouter_api_key_here":
         print("\n⚠️  UYARI: .env dosyasında geçerli bir 'OPENROUTER_API_KEY' bulunamadı.")
         print("Lütfen .env dosyasını açıp API anahtarınızı ekleyin.\n")
-        return
+        return False
 
-    model_name = os.getenv("OPENROUTER_MODEL", "google/gemini-2.0-flash-exp:free")
+    return True
 
-    # 1. ChromaDB'den benzer parçaları getir (RETRIEVAL)
-    vector_store = get_vector_store()
-    retriever = vector_store.as_retriever(search_kwargs={"k": 3})  # En alakalı 3 parça
-    retrieved_docs = retriever.invoke(question)
 
-    print("\n" + "=" * 65)
-    print(f"🔍 SORU: {question}")
-    print("=" * 65)
+async def run_cli() -> None:
+    if not _check_prerequisites():
+        sys.exit(1)
 
-    print("\n📚 [RETRIEVAL] ChromaDB'den Getirilen İlgili Metin Parçaları:")
-    print("-" * 65)
-    context_text = ""
-    for i, doc in enumerate(retrieved_docs, start=1):
-        content = doc.page_content.strip()
-        context_text += f"\n--- Kaynak Parça {i} ---\n{content}\n"
-        print(f"[{i}] {content[:180]}...")
-    print("-" * 65)
+    async with MCPAgentClient() as agent:
+        if len(sys.argv) > 1:
+            question = " ".join(sys.argv[1:])
+            result = await agent.ask(question)
+            _print_result(question, result)
+            return
 
-    # 2. LLM Promptunu YAML Dosyasından Yükle (Prompt Versiyonlama)
-    prompt_ver = os.getenv("PROMPT_VERSION", "v2")
-    prompt_data = load_prompt(prompt_ver)
-    prompt_template = prompt_data["template"]
-    print(f"📝 [PROMPT] Versiyon: {prompt_data['version']} ({prompt_ver}.yaml)")
-
-    formatted_prompt = prompt_template.format_messages(
-        context=context_text,
-        question=question
-    )
-
-    # 3. OpenRouter üzerinden LLM'e Gönder (GENERATION)
-    print(f"\n🤖 [GENERATION] OpenRouter ({model_name}) Yanıtı Üretiyor...\n")
-    llm = ChatOpenAI(
-        model=model_name,
-        openai_api_key=api_key,
-        openai_api_base="https://openrouter.ai/api/v1",
-        temperature=0.2  # Düşük temperature halüsinasyonu azaltır
-    )
-
-    response = llm.invoke(formatted_prompt)
-    print("💡 CEVAP:")
-    print(response.content)
-    print("=" * 65)
-
-def main():
-    if len(sys.argv) > 1:
-        # Komut satırından tek bir soru sorulduğunda
-        question = " ".join(sys.argv[1:])
-        ask_question(question)
-    else:
-        # Etkileşimli konsol modu
-        print("☕ AeroBrew Pro X9 RAG Asistanına Hoş Geldiniz!")
+        print("☕ AeroBrew Pro X9 MCP Agentic RAG Asistanına Hoş Geldiniz!")
         print("Çıkmak için 'q' veya 'exit' yazabilirsiniz.\n")
         while True:
             try:
@@ -93,10 +73,16 @@ def main():
                 if user_input.lower() in ["q", "exit", "quit", "cikis"]:
                     print("Görüşmek üzere!")
                     break
-                ask_question(user_input)
+                result = await agent.ask(user_input)
+                _print_result(user_input, result)
             except KeyboardInterrupt:
                 print("\nÇıkış yapıldı.")
                 break
+
+
+def main() -> None:
+    asyncio.run(run_cli())
+
 
 if __name__ == "__main__":
     main()

@@ -15,30 +15,28 @@ Bu proje, açık kaynak embedding modelleri ve OpenRouter LLM API'si kullanarak 
 ```
 [data/aerobrew_manual.txt]
           │
-          ▼  (Chunking: RecursiveCharacterTextSplitter)
-[Metin Parçaları (Chunks)]
-          │
-          ▼  (Açık Kaynak Embedding: FastEmbed / BAAI BGE)
-[Vektörler (Embeddings)]
-          │
-          ▼
+          ▼  (Chunking: RecursiveCharacterTextSplitter + FastEmbed)
     [ChromaDB] (Yerel Vektör Veritabanı - chroma_db/)
           │
-          ├─────── Soru: "E-04 hatası aldım, ne yapmalıyım?"
-          │
-          ▼  (Benzerlik Araması - Retrieval)
-[İlgili En Yakın 3 Parça]
-          │
-          ▼  (Prompt Şablonu: Soru + İlgili Parçalar)
-    [OpenRouter LLM] (Gemini, Llama 3, DeepSeek vb.)
-          │
           ▼
-   [Nihai Cevap]
+   [mcp_server.py]  (Standart MCP Server - search_manual aracı)
+          ▲
+          │  (MCP stdio protokolü)
+          ▼
+[agent.py / app.py / query.py]  (MCP Client + Ajan Döngüsü)
+          │
+          ├──► Genel sohbet (ör. "Merhaba") ──► [OpenRouter LLM] ──► [Doğrudan Cevap]
+          │
+          └──► Teknik soru (ör. "E-04 hatası?")
+                     │
+                     ▼  (LLM tool_call: search_manual)
+               [MCP üzerinden DB araması] ──► [OpenRouter LLM] ──► [Nihai Cevap]
 ```
 
 * **Web / API Katmanı:** FastAPI, Uvicorn, Jinja2
-* **Orkestrasyon:** LangChain
-* **Prompt Versiyonlama:** YAML tabanlı şablonlar (`prompts/qa_v1.yaml`, `prompts/qa_v2.yaml` ve `prompt_loader.py`)
+* **MCP Katmanı:** Resmi Python `mcp` SDK (`mcp_server.py` + `agent.py` MCP Client)
+* **Orkestrasyon:** LangChain (`ChatOpenAI` tool-calling döngüsü)
+* **Prompt Versiyonlama:** YAML tabanlı şablonlar (`prompts/qa_v1.yaml`, `prompts/qa_v2.yaml`, `prompts/qa_v3.yaml` ve `prompt_loader.py`)
 * **Vektör Veritabanı:** ChromaDB (Yerel, ek sunucu gerektirmez)
 * **Embedding (Açık Kaynak):** FastEmbed (`BAAI/bge-small-en-v1.5` - ONNX tabanlı, PyTorch gerektirmeyen hafif ve hızlı model)
 * **LLM:** OpenRouter API (`google/gemini-2.0-flash-exp:free`, `meta-llama/llama-3.3-70b-instruct:free` vb.)
@@ -60,7 +58,7 @@ cp .env.example .env
 ```env
 OPENROUTER_API_KEY=sk-or-v1-xxxxxx
 OPENROUTER_MODEL=google/gemini-2.0-flash-exp:free
-PROMPT_VERSION=v2
+PROMPT_VERSION=v3
 ```
 
 ### 3. Verileri Vektör Veritabanına Yükleyin (Ingestion)

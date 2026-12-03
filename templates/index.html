@@ -65,7 +65,7 @@
                     </h1>
                     <p class="text-xs text-slate-400 flex items-center gap-1.5">
                         <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        RAG Destekli Akıllı Asistan
+                        MCP Agentic RAG Asistanı
                     </p>
                 </div>
             </div>
@@ -96,10 +96,10 @@
             <!-- Info Card -->
             <div class="glass-card rounded-2xl p-4">
                 <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-info text-orange-400"></i> RAG Nasıl Çalışıyor?
+                    <i class="fa-solid fa-circle-info text-orange-400"></i> MCP Agentic RAG Nasıl Çalışıyor?
                 </h2>
                 <p class="text-xs text-slate-300 leading-relaxed">
-                    Sorunuz önce yerel <strong>FastEmbed</strong> modeliyle vektöre çevrilir, <strong>ChromaDB</strong>'den ilgili 3 kılavuz parçası getirilir ve <strong>OpenRouter LLM</strong> yalnızca bu parçalara göre yanıt üretir.
+                    <strong>OpenRouter LLM</strong>, sorunun türüne göre karar verir: genel mesajları doğrudan yanıtlar; teknik sorularda <strong>MCP Server</strong> üzerinden <strong>ChromaDB</strong>'ye bağlanıp <strong>FastEmbed</strong> ile ilgili kılavuz parçalarını çekerek yanıt üretir.
                 </p>
             </div>
 
@@ -213,7 +213,7 @@
                 removeLoadingMessage(loadingId);
 
                 if (response.ok) {
-                    appendBotMessage(data.answer, data.sources);
+                    appendBotMessage(data.answer, data.sources, data.tool_calls);
                 } else {
                     appendErrorMessage(data.error || 'Beklenmeyen bir hata oluştu.');
                 }
@@ -264,10 +264,29 @@
             if (el) el.remove();
         }
 
-        function appendBotMessage(answer, sources) {
+        function appendBotMessage(answer, sources, toolCalls) {
             const parsedAnswer = marked.parse(answer);
             const sourceCount = sources ? sources.length : 0;
+            const callCount = toolCalls ? toolCalls.length : 0;
             const uniqueId = 'sources-' + Date.now();
+
+            let mcpBadgeHtml = '';
+            if (callCount > 0) {
+                const callsLabel = toolCalls.map(tc => `${tc.name}("${(tc.args && tc.args.query) || ''}")`).join(', ');
+                mcpBadgeHtml = `
+                    <div class="mb-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300 font-mono">
+                        <i class="fa-solid fa-plug text-emerald-400"></i>
+                        <span>MCP: ${escapeHtml(callsLabel)}</span>
+                    </div>
+                `;
+            } else {
+                mcpBadgeHtml = `
+                    <div class="mb-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-700/40 border border-slate-600/40 text-[11px] text-slate-300 font-mono">
+                        <i class="fa-solid fa-comment-dots text-slate-400"></i>
+                        <span>Doğrudan LLM yanıtı (DB sorgusu gerekmedi)</span>
+                    </div>
+                `;
+            }
 
             let sourcesHtml = '';
             if (sourceCount > 0) {
@@ -298,6 +317,7 @@
                         <i class="fa-solid fa-robot text-sm"></i>
                     </div>
                     <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tl-sm p-4 max-w-2xl text-sm leading-relaxed text-slate-200 shadow-md">
+                        ${mcpBadgeHtml}
                         <div class="prose prose-invert prose-sm max-w-none">
                             ${parsedAnswer}
                         </div>
